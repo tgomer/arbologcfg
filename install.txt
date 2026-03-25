@@ -1,0 +1,7 @@
+https://github.com/coreybutler/nvm-windows/releases
+nvm install latest
+nvm use 25.3.0
+cd <arbolgcfg> npm i
+
+node arbologcfg.js
+Start Browser: localhost:8080
