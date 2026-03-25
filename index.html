@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+
+<!-- https://www.w3schools.com/howto/howto_js_rangeslider.asp -->
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Arbolog Configuration Utility</title>
+<script src="/socket.io/socket.io.js"></script>
+<link rel="icon" type="image/png" href="images/favicon.ico">
+<style>
+.dropbtn {
+  background-color: #3498DB;
+  color: white;
+  padding: 16px;
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+}
+
+.dropbtn:hover, .dropbtn:focus {
+  background-color: #2980B9;
+}
+
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  background-color: #f1f1f1;
+  min-width: 160px;
+  overflow: auto;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  z-index: 1;
+}
+
+.dropdown-content a {
+  color: black;
+  padding: 12px 16px;
+  text-decoration: none;
+  display: block;
+}
+
+.dropdown a:hover {background-color: #ddd;}
+
+.show {display: block;}
+</style>
+</head>
+<style>
+
+#text {
+  font-family: Arial, Verdana, Helvetica, sans-serif;
+  font-size: 14px;
+  text-transform: none;
+  overflow: auto;
+  text-align: left;
+  margin-top:4px;
+  margin:6px;
+  width:97vw;
+  border: 2px solid black;
+  border-radius: 5px;
+  height:50vh;
+}
+
+.buttonload {
+  background-color:blue;
+  border-radius: 30px;
+  // background-color: #04AA6D; /* Green background */
+  border: none; /* Remove borders */
+  color: white; /* White text */
+  padding: 12px 24px; /* Some padding */
+  font-size: 16px; /* Set a font-size */
+}
+
+.buttonload:hover {
+	background-color:lightskyblue;
+}
+
+
+/* Add a right margin to each icon */
+.fa {
+  margin-left: -12px;
+  margin-right: 8px;
+}
+
+.menu-button{
+	background: none;
+    border: none;
+}
+
+.sidenav {
+  height: 30%;
+  width: 0;
+  background-color: white;
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  overflow-x: hidden;
+  transition: 0.5s;
+  padding-top: 60px;
+  border-width:2px;
+  border-color:black
+}
+
+.sidenav a {
+  padding: 8px 8px 8px 32px;
+  text-decoration: none;
+  font-size: 25px;
+  color: black;
+  display: block;
+  transition: 0.3s;
+}
+
+.sidenav a:hover {
+  color: #a1a1a1;
+}
+
+.sidenav .closebtn {
+  position: absolute;
+  top: 0;
+  right: 25px;
+  font-size: 36px;
+  margin-left: 50px;
+}
+
+.cref-command {
+	width: 250px;
+    display: inline-block;
+}
+
+.cref-descr{
+
+}
+
+.titlecolumn{
+	vertical-align: top;
+	font-weight: bold
+}
+
+</style>
+<body  onload="initPage();">
+<div id="mySidenav" class="sidenav">
+  <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+  <a href="#" onclick="toggleAdmin()">Verwaltung an/aus</a>
+  <a href="#" onclick="toggleMesssages()">Meldungen an/aus</a>
+<!--  <a href="#">Contact</a> -->
+</div>
+<header id="pageheader">
+<table style="width:100%" ><tr><td>
+<button aria-label="Toggle navigation bar" aria-expanded="false" id="menu" class="menu-button" type="button" onclick="openNav()">
+<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+<path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22">
+</path>
+</svg>
+</button>
+</td>
+<td>
+	<h1>Arbolog Configuration</h1>
+</td>
+
+<td>
+      <div style="margin-right:15px;text-align:right" id="logo_opacity"><img style="width:100px" src="images/logo.jpg"></div>
+</td>
+</tr>
+</table>
+</header>
+
+
+<script>
+function openNav() {
+  document.getElementById("mySidenav").style.width = "250px";
+  document.getElementById("mySidenav").style.borderStyle = "solid";
+  document.getElementById("mySidenav").style.borderRadius = "8px";
+}
+
+function closeNav() {
+  document.getElementById("mySidenav").style.width = "0";
+  document.getElementById("mySidenav").style.borderStyle = "none";
+  document.getElementById("mySidenav").style.borderRadius = "0";
+}
+</script>
+
+<div id="protocolpart" style="display:none">
+	<div id="protocolcontents">
+	<ul id="protlist">
+	</ul>
+	</div>
+</div>
+<div id="adminpart" style="display:none">
+	<div id="admincontents">
+	<div> <span id="errortxt"/></div>
+	<ul>
+<!--	<li>
+		<span class="cref-command">Data File</span>
+		<span class="cref-descr">
+			<input type="file" name="dataFile" id="dataFile" /> 
+		</span>
+	</li>	   -->
+	<li>
+		<span class="cref-command">Device Name</span>
+		<span class="cref-descr" id="device">
+			<input type="text" name="deviceInp" id="deviceInp" /> 
+		</span>
+	</li>
+	<li>
+		<span class="cref-command">WLAN(s)</span>
+			<span class="cref-descr" id="wlans">
+		</span>
+	</li>
+	<li>
+		<span class="cref-command">Coordinates</span>
+			<span class="cref-descr" id="coordinates">
+			<ul>
+				<li text="Latitude"> Latitude
+					<input id="latitudeInp"/>
+				</li>
+				<li text="Longitude"> Longitude
+					<input id="longitudeInp"/>
+				</li>
+				<li text="Height"> Height
+					<input id="heightInp"/>
+				</li>
+			</ul>
+		</span>
+	</li>
+	<li>
+		<span class="cref-command">Gyroskop Initial Values</span>
+			<span class="cref-descr" id="coordinates">
+			<ul>
+				<li> GyX
+					<input id="GyXInp"/>
+				</li>
+				<li> GyY
+					<input id="GyYInp"/>
+				</li>
+				<li> GyZ
+					<input id="GyZInp"/>
+				</li>
+			</ul>
+		</span>
+	</li>
+	<li>
+		<span class="cref-command">Measurement Interval</span>
+		<span class="cref-descr" >
+			<input id="intervalInp" value="3600"/> Sec
+		</span>
+	</li>
+	<li>
+		<span class="cref-command">Arbolog Server</span>
+			<span class="cref-descr" id="server">
+			<ul>
+				<li> Host
+					<input type="url" id="serverInp" size="30"/>
+				</li>
+				<li> Port
+					<input id="portInp"/>
+			</ul>
+		</span>
+	</li>
+	<li>
+		<span class="cref-command">LTE PIN</span>
+			<span class="cref-descr" id="ltepin">
+					<input id="pin" size="30"/>
+		</span>
+	</li>
+	<input class="buttonload" type="button" name="loadDefault" value="Load Default" onclick="loaddata('default');" /> 
+	<input class="buttonload" type="button" name="load" value="Load from SD Card" onclick="loaddata();" /> 
+	<input class="buttonload" type="button" name="save" value="Save to SD Card" onclick="storedata();" /> 
+	</div>
+</div>
+<div id="debugpart" style="display:none">
+	<div id="text"></div>
+	<div id="tosend">
+	 <form id="sendform" name="sendform">
+	 <textarea style="margin-top:4px; margin:6px; border:2px solid black; border-radius: 5px; width:97vw; height:10vh; font-size:20px;display:none"
+	  id="msg" name="msg" 
+	 placeholder="Messages appear in the box above. Type in your message here then click 'Send' or press Enter."></textarea>
+	 <br /> 
+<!--	 <input class="buttonload" type="button" name="send" value="Send" onclick='send_msg("");' />  -->
+	</form>
+	</div>
+</div>
+
+<script>
+
+var configData;
+
+cleartext = function(){
+	text.textContent = "";
+};
+
+setSysTime = function(){
+	let dt=new Date();
+	let cmd = "#SETTIME "+dt.getFullYear()+"-"+(dt.getMonth()+1)+"-"+dt.getDate() + " " + 
+		dt.getHours()+":"+dt.getMinutes()+":"+dt.getSeconds();
+	send_msg(cmd);
+	send_msg("#TIME");
+};
+
+toggleAdmin = function(){
+	if( document.getElementById("adminpart").style.display == 'block')
+		document.getElementById("adminpart").style.display = 'none';
+	else{
+		document.getElementById("adminpart").style.display = 'block';
+	}
+};
+
+function initPage(){
+	toggleAdmin();
+}
+
+function loaddata(source){
+	var txt;
+	document.getElementById("errortxt").innerText = "";
+	if (source == null)
+		txt =  "%LOAD:P";
+	else
+		txt =  "%LOAD:D";
+	socket.emit('send', { Data: txt });
+}
+
+function storedata(){
+	refreshConfigDataFromForm();
+	document.getElementById("errortxt").innerText = "";
+	let txt =  "%STORE:" + JSON.stringify(configData);
+	socket.emit('send', { Data: txt });
+}
+
+function send_msg(data) {
+  var txt = document.getElementById("msg").value;
+  txt = txt + data + '\r';
+  socket.emit('send', { Data: txt} );
+  document.getElementById("msg").value = "";
+  document.sendform.msg.focus();
+}
+
+let lastresponse = 0;
+
+function onResponse(data){
+	let Vars;
+	switch (getCommand(data)){
+		default:	
+	}
+}
+
+// extract the command string from the response data
+function getCommand(data){
+	try{
+	return( data.split(":")[0]);
+	}
+	catch(e){
+		return("ERROR");
+	}
+}
+
+var text   = document.getElementById('text');
+var socket = io.connect(window.document.location.href);
+let received="";
+
+function updown(event){
+	console.log(event);
+	let command = event.srcElement.id.split("-");
+	let index = parseInt(command[1]);
+	if (command[0].indexOf("down") == 0){
+		let passcode = configData.WLAN[index].passcode;
+		let SSID = configData.WLAN[index].SSID;
+		configData.WLAN[index].passcode  = configData.WLAN[index+1].passcode ;
+		configData.WLAN[index].SSID = configData.WLAN[index+1].SSID;
+		configData.WLAN[index+1].passcode  = passcode ;
+		configData.WLAN[index+1].SSID = SSID;
+		document.getElementById("SSID-"+index).value = configData.WLAN[index].SSID;
+		document.getElementById("passcode-"+index).value = configData.WLAN[index].passcode;
+		document.getElementById("SSID-"+(index+1)).value = configData.WLAN[index+1].SSID;
+		document.getElementById("passcode-"+(index+1)).value = configData.WLAN[index+1].passcode;
+	}
+	if (command[0].indexOf("up") == 0){
+		let passcode = configData.WLAN[index].passcode;
+		let SSID = configData.WLAN[index].SSID;
+		configData.WLAN[index].passcode  = configData.WLAN[index-1].passcode ;
+		configData.WLAN[index].SSID = configData.WLAN[index-1].SSID;
+		configData.WLAN[index-1].passcode  = passcode ;
+		configData.WLAN[index-1].SSID = SSID;
+		document.getElementById("SSID-"+index).value = configData.WLAN[index].SSID;
+		document.getElementById("passcode-"+index).value = configData.WLAN[index].passcode;
+		document.getElementById("SSID-"+(index-1)).value = configData.WLAN[index-1].SSID;
+		document.getElementById("passcode-"+(index-1)).value = configData.WLAN[index-1].passcode;
+	}
+};
+
+function delWLAN(event){
+	let command = event.srcElement.id.split("-");
+	let index = parseInt(command[1]);
+	configData.WLAN.splice(index, 1);
+	refreshWLANs();
+};
+
+function refreshConfigDataFromForm(){
+		restoreWLANs();
+		configData.device = document.getElementById("deviceInp").value;
+		configData.gx = document.getElementById("GyXInp").value;
+		configData.gy = document.getElementById("GyYInp").value;
+		configData.gz = document.getElementById("GyZInp").value;
+		configData.server = document.getElementById("serverInp").value;
+		configData.port = document.getElementById("portInp").value;
+		configData.longitude = document.getElementById("longitudeInp").value;		
+		configData.latitude = document.getElementById("latitudeInp").value;
+		configData.height = document.getElementById("heightInp").value;
+		configData.interval = document.getElementById("intervalInp").value;
+		configData.pin = document.getElementById("pin").value;
+};
+
+function refreshWLANs(){
+	if (configData.WLAN.length){
+		if (document.getElementById("wlanlist")){
+			document.getElementById("wlanlist").remove();
+		}	
+		let ul = document.createElement("ul");
+		ul.id="wlanlist";
+		document.getElementById("wlans").appendChild(ul);
+		for (let i = 0; i < configData.WLAN.length; i++){
+			let li = document.createElement("li");
+			li.id = "wlanLi-" + i;
+			li.innerText = "WLAN["+i+"]";
+			ul.appendChild(li);
+			let wlanEntry = document.createElement("span");
+			li.appendChild(wlanEntry);
+			let SSID = document.createElement("input");
+			wlanEntry.appendChild(SSID);
+			SSID.id = "SSID-"+i;
+			SSID.value = configData.WLAN[i].SSID;
+			let passcode = document.createElement("input");
+			passcode.id = "passcode-"+i;
+			wlanEntry.appendChild(passcode);
+			passcode.value = configData.WLAN[i].passcode;
+			let up = document.createElement("button");
+			up.id = "up-"+i;
+			wlanEntry.appendChild(up);
+			up.innerText = "up";
+			up.addEventListener('click', function(event) {
+				updown(event);
+				});
+			if (i==0) up.disabled  = "true";
+			let down = document.createElement("button");
+			down.id = "down-"+i;
+			wlanEntry.appendChild(down);
+			down.innerText = "down";
+			down.addEventListener('click', function(event) {
+				updown(event);
+				});
+			if (i==configData.WLAN.length - 1) down.disabled  = "true";
+			let del = document.createElement("button");
+			del.id = "del-"+i;
+			wlanEntry.appendChild(del);
+			del.innerText = "delete";
+			del.addEventListener('click', function(event) {
+				delWLAN(event);
+				});
+		}
+	}
+};
+
+
+function restoreWLANs(){
+	configData.WLAN = new Array;
+	let i = 0;
+	while(document.getElementById("SSID-"+i)){
+		let SSID = document.getElementById("SSID-"+i).value;
+		let passcode = document.getElementById("passcode-"+i).value;
+		let wl = new Object;
+		wl.SSID = SSID;
+		wl.passcode=passcode;
+		configData.WLAN.push(wl);
+		i++;
+	}
+};
+
+// Here we receive data from the nodejs server
+
+socket.on('data', function(data) {
+//console.log(JSON.stringify(data));
+	if (data.data.indexOf('#LOAD:') == 0){
+		if (data.data.indexOf('#LOAD: Error') == 0){
+			document.getElementById("errortxt").innerText = data.data.substring(13);
+		return;
+		}
+		configData = JSON.parse(data.data.substring(6));
+		document.getElementById("deviceInp").value = configData.device;
+		refreshWLANs();
+		document.getElementById("GyXInp").value = configData.gx;
+		document.getElementById("GyYInp").value = configData.gy;
+		document.getElementById("GyZInp").value = configData.gz;
+		document.getElementById("serverInp").value = configData.server;
+		document.getElementById("portInp").value = configData.port;
+		document.getElementById("longitudeInp").value = configData.longitude;		
+		document.getElementById("latitudeInp").value = configData.latitude;
+		document.getElementById("heightInp").value = configData.height;
+		if (configData.interval) document.getElementById("intervalInp").value = configData.interval;
+		if (configData.pin) document.getElementById("pin").value = configData.pin;
+	}
+ });
+
+document.getElementById('msg').addEventListener('keypress', function(event) {
+  if (event.keyCode == 13) {  send_msg("\n");  event.preventDefault(); }
+});
+document.sendform.msg.focus();
+
+</script>
+</body>
+</html>
